@@ -14,9 +14,6 @@ langgraph==1.2.25
 faiss-cpu==1.16.1
 sentence-transformers==6.3.0
 python-dotenv==1.2.4
-# Notebook
-jupyterlab==4.6.7
-ipykernel==7.4.0
 # Imported directly by rag/ (also installed as dependencies of the packages above)
 numpy==2.4.6
 torch==2.15.0+cpu; sys_platform == "linux"     # Streamlit Community Cloud: CPU build, no CUDA libraries
