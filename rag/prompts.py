@@ -50,12 +50,20 @@ search_rewrite_prompt = ChatPromptTemplate.from_messages([
 
 # ---- Classifying questions ----
 classify_prompt = ChatPromptTemplate.from_messages([
-    ("system", "You label questions sent to a Wyckoff trading chatbot.\n"
-               "wyckoff_trading: anything about the Wyckoff method, trading, investing, markets, risk, trading "
-               "psychology or Richard Wyckoff's life.\n"
-               "stock_request: asks to analyze, chart, backtest or give a signal for a specific stock, ticker or asset "
-               "(e.g. 'Backtest Wyckoff on GOOGL', 'Is AAPL in accumulation?').\n"
-               "off_topic: anything else (weather, food, sports, travel, ...)."),
+    ("system", "You label questions sent to a Wyckoff trading chatbot. Choose exactly one label.\n\n"
+               "wyckoff_trading: anything about the Wyckoff method or Richard Wyckoff's life, and ANY question about "
+               "trading, investing, markets, economics or personal finance, even if it has nothing to do with Wyckoff "
+               "(indicators, ratios, risk and returns, bonds, interest rates, inflation, recessions, budgeting, "
+               "saving, debt, retirement, taxes on investments, trading psychology).\n"
+               "  Examples: 'What is a spring in the Wyckoff method?', 'How did Wyckoff start his career?', "
+               "'What is a P/E ratio?', 'How does inflation affect bond prices?', 'What do rising interest rates do "
+               "to the stock market?', 'What is compound interest?', 'Should I pay off debt before investing?'\n\n"
+               "stock_request: asks to analyze, chart, backtest or give a signal for a specific stock, ticker or asset.\n"
+               "  Examples: 'Backtest Wyckoff on GOOGL', 'Is AAPL in accumulation?', 'Should I buy Tesla now?'\n\n"
+               "off_topic: clearly unrelated to money, finance, markets or the economy.\n"
+               "  Examples: 'What's a good pasta recipe?', 'Who won the NBA finals?', 'Will it snow tomorrow?', "
+               "'How do I fix my laptop's Wi-Fi?', 'Who wrote Hamlet?'\n\n"
+               "If a question is about money, finance, markets or the economy in any way, it is NOT off_topic."),
     ("human", "{question}"),
 ])
 

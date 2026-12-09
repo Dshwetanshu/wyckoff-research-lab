@@ -136,6 +136,7 @@ of 2025 using the final 2024 close. The archive contains the team's optional ret
 .venv-win/Scripts/python.exe -m tests.test_ask
 .venv-win/Scripts/python.exe -m tests.test_voice
 .venv-win/Scripts/python.exe -m tests.eval_new_data
+.venv-win/Scripts/python.exe -m tests.eval_classifier   # finance questions answered, off-topic ones refused
 ```
 
 `tests/test_voice.py` records test questions with the macOS `say` command; elsewhere that part is skipped.
