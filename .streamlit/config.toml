@@ -1,0 +1,15 @@
+[theme]
+base = "light"
+primaryColor = "#087F73"
+backgroundColor = "#F5F7F9"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#162A3A"
+font = "sans serif"
+
+[server]
+headless = true
+# No address/port here: Streamlit Community Cloud expects the default port 8501.
+# Locally, run_app.sh / run_app.ps1 / start_windows.cmd keep the app on http://127.0.0.1:18780.
+
+[browser]
+gatherUsageStats = false

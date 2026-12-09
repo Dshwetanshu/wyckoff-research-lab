@@ -1,0 +1,14 @@
+{
+  "ticker": "RIVN",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "window": 40,
+  "download_start": "2019-01-01",
+  "adjustment": "Yahoo auto_adjust=True",
+  "schema": 1,
+  "source": "Yahoo Finance via yfinance",
+  "fetched_at": "2026-12-07T19:55:24+00:00",
+  "first_bar": "2021-11-10",
+  "last_bar": "2025-12-31",
+  "sha256": "5ba9572d8018c610a9a3daf3eedcb2f3626cbc87d0e582ec5bdd0c72dd0c89e8"
+}

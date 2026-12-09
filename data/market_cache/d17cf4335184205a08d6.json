@@ -1,0 +1,14 @@
+{
+  "ticker": "AAPL",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "window": 40,
+  "download_start": "2019-01-01",
+  "adjustment": "Yahoo auto_adjust=True",
+  "schema": 1,
+  "source": "Yahoo Finance via yfinance",
+  "fetched_at": "2026-12-07T18:46:30+00:00",
+  "first_bar": "2019-01-02",
+  "last_bar": "2025-12-31",
+  "sha256": "f6eead17fa5ac02481942f78dda893a9eb350c7d76b9eea538b10212aab6d932"
+}

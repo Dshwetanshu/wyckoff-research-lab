@@ -1,0 +1,14 @@
+{
+  "ticker": "PLTR",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "window": 40,
+  "download_start": "2019-01-01",
+  "adjustment": "Yahoo auto_adjust=True",
+  "schema": 1,
+  "source": "Yahoo Finance via yfinance",
+  "fetched_at": "2026-12-07T19:55:27+00:00",
+  "first_bar": "2020-09-30",
+  "last_bar": "2025-12-31",
+  "sha256": "50fdfcf758e4b08b0e87caee41ecb3969777a76f683086789d4f3e4ca0ecf430"
+}

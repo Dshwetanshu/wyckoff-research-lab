@@ -1,0 +1,13 @@
+.venv/
+.venv-win/
+.uv-cache/
+.pytest_cache/
+logs/*.log
+logs/*.json
+*.pid
+.env
+__pycache__/
+logs/*.csv
+.DS_Store
+models/
+.streamlit/secrets.toml

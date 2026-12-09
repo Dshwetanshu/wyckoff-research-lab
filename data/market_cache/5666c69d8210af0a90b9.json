@@ -1,0 +1,14 @@
+{
+  "ticker": "SLB",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "window": 40,
+  "download_start": "2019-01-01",
+  "adjustment": "Yahoo auto_adjust=True",
+  "schema": 1,
+  "source": "Yahoo Finance via yfinance",
+  "fetched_at": "2026-12-07T19:55:18+00:00",
+  "first_bar": "2019-01-02",
+  "last_bar": "2025-12-31",
+  "sha256": "d427f5b311c7aee70b4e947d9903a95e91d67f5028227811706042cdb8579e59"
+}

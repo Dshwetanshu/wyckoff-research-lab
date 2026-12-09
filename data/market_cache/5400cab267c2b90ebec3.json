@@ -1,0 +1,14 @@
+{
+  "ticker": "META",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "window": 40,
+  "download_start": "2019-01-01",
+  "adjustment": "Yahoo auto_adjust=True",
+  "schema": 1,
+  "source": "Yahoo Finance via yfinance",
+  "fetched_at": "2026-12-07T18:26:56+00:00",
+  "first_bar": "2019-01-02",
+  "last_bar": "2025-12-31",
+  "sha256": "cc637b5c17c903ab3cadb8538f6e9525a17fe9d4c698c9050384434d00fe91b8"
+}

@@ -1,0 +1,13 @@
+{
+  "window": 120,
+  "units": 50,
+  "activation": "tanh",
+  "epochs": 150,
+  "batch_size": 30,
+  "seed": 42,
+  "ticker": "META",
+  "train_rmse": 7.983163668318454,
+  "test_rmse": 15.017566905200422,
+  "train_days": 1138,
+  "test_days": 250
+}

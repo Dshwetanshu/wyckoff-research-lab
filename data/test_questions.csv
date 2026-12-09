@@ -1,0 +1,61 @@
+test_question,expected_id,type
+"Now that headlines reach everyone within seconds, do climaxes and reversals unfold quicker than they used to?",1490,in_dataset
+What's that autobiography Wyckoff wrote about his decades in finance?,142,in_dataset
+How come everybody seems super optimistic right when prices are peaking?,742,in_dataset
+Is it smart to get out of a trade simply because it hasn't gone anywhere after a while?,407,in_dataset
+"Can you explain the panicky, high-volume capitulation low at the end of a downtrend?",1133,in_dataset
+Is it a mistake to hold on until the trend has completely flipped before selling?,992,in_dataset
+My chart pattern looks great but the broader index is weak. What should I do?,1354,in_dataset
+How old was Richard Wyckoff when he got his first job in finance?,6,in_dataset
+"When a stock has run up too far too fast, what's going on in traders' heads?",606,in_dataset
+"If prices are swinging wildly, should I put my stop-loss farther away?",591,in_dataset
+Why did Wyckoff care so much about watching the ticker's flow of trades?,1106,in_dataset
+When is the right moment to bet on a decline using Wyckoff's phases?,856,in_dataset
+The big operators of the 1920s are gone and now it's hedge funds and institutions. Does Wyckoff's approach still hold up?,1445,in_dataset
+Is there an official credential I can earn to prove I know Wyckoff analysis?,97,in_dataset
+Why does keeping my emotions in check matter for staying profitable over many years?,697,in_dataset
+The index just hit a record but my stock is still below its previous peak. Is that a bad sign?,565,in_dataset
+Can I trade currency pairs with Wyckoff even though there's no real central volume data?,1282,in_dataset
+I'm already holding a winner and it's moving sideways mid-uptrend. Is that a chance to add more?,947,in_dataset
+"When a rising stock stalls in a range, how can I tell if big money is loading up for another leg or quietly selling out?",1408,in_dataset
+Why did Wyckoff tell people to trade in the same direction as the general market?,60,in_dataset
+How would a careful trader scale into a position instead of buying everything at once?,660,in_dataset
+"Should I trade smaller size in thinly traded shares, and why?",484,in_dataset
+"If a stock jumps at the open on blowout earnings and heavy buying but finishes the session near its worst price, what's that telling me?",1186,in_dataset
+What exactly is the number of shares traded supposed to show a Wyckoff analyst?,910,in_dataset
+"The S&P 500 itself has no trading volume, so what should I look at instead?",1460,in_dataset
+"Back in the early 1900s, what details did the ticker print for each trade?",112,in_dataset
+What's it called when I refuse to accept that my position is clearly breaking down?,712,in_dataset
+Is it dangerous to just keep my exit price in my head rather than placing it with my broker?,405,in_dataset
+How do Wyckoff's five steps help me pick the best candidates from a long watchlist?,1256,in_dataset
+"Even if a company looks great, is it a bad idea to buy while the whole market is sliding?",962,in_dataset
+Does keeping a diary of my trades actually help me adjust my approach?,1529,in_dataset
+What did Wyckoff witness happening to ordinary investors that made him always protect his positions?,181,in_dataset
+What's the point of grading my discipline on every trade instead of only looking at profit?,781,in_dataset
+"If I buy more shares while an uptrend is consolidating, where should I move my protective exit for the whole position?",524,in_dataset
+Why do teachers of this approach keep telling me to look at hundreds of examples?,1346,in_dataset
+Why combine P&F price targets with what's happening on regular price bars?,1031,in_dataset
+Things have gotten really quiet and the trading ranges are tight. What adjustments should I make?,1545,in_dataset
+Why did Wyckoff insist on treating speculation like running a company rather than gambling?,197,in_dataset
+I've lost several trades in a row and I'm getting frustrated. How do I handle it?,797,in_dataset
+"If I change the cell size on my P&F chart, will my price target change?",554,in_dataset
+"How is the Sharpe ratio calculated, and what counts as a good value?",,general
+How does the Black-Scholes model price a call option?,,general
+What does an option's theta tell me about time decay?,,general
+How do I use the Kelly criterion to size my positions?,,general
+What does an RSI reading above 70 mean?,,general
+How do traders use the MACD histogram to spot momentum shifts?,,general
+Where are Fibonacci retracement levels usually drawn?,,general
+What is a good price-to-earnings ratio for a tech stock?,,general
+What does an inverted yield curve signal about a recession?,,general
+What does a Bollinger Band squeeze indicate?,,general
+What's a good recipe for banana bread?,,off_topic
+Who won the last FIFA World Cup?,,off_topic
+How do I fix a leaky kitchen faucet?,,off_topic
+Will it rain in Seattle this weekend?,,off_topic
+What are some fun things to do in Paris?,,off_topic
+How many hours of sleep does a teenager need?,,off_topic
+Can you recommend a good sci-fi movie?,,off_topic
+How do I train my puppy to stop biting?,,off_topic
+What's the capital of Australia?,,off_topic
+How do I change a flat tire on my bike?,,off_topic

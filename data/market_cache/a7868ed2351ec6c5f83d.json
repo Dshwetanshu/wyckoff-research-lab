@@ -1,0 +1,14 @@
+{
+  "ticker": "XOM",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "window": 40,
+  "download_start": "2019-01-01",
+  "adjustment": "Yahoo auto_adjust=True",
+  "schema": 1,
+  "source": "Yahoo Finance via yfinance",
+  "fetched_at": "2026-12-07T19:55:33+00:00",
+  "first_bar": "2019-01-02",
+  "last_bar": "2025-12-31",
+  "sha256": "36f3071afb9f6654a9e051274f8472cdafef97e5c5fc7ee6792c1f3c79ef812f"
+}

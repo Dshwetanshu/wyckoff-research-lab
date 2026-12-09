@@ -1,0 +1,14 @@
+{
+  "ticker": "COIN",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "window": 40,
+  "download_start": "2019-01-01",
+  "adjustment": "Yahoo auto_adjust=True",
+  "schema": 1,
+  "source": "Yahoo Finance via yfinance",
+  "fetched_at": "2026-12-07T19:55:21+00:00",
+  "first_bar": "2021-04-14",
+  "last_bar": "2025-12-31",
+  "sha256": "3383bf5b437b4cd2f6e46fdf3e1f4a7418d7a4611b7d160ebee7606c3af083f0"
+}

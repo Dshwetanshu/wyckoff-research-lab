@@ -1,0 +1,14 @@
+{
+  "ticker": "NIO",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "window": 40,
+  "download_start": "2019-01-01",
+  "adjustment": "Yahoo auto_adjust=True",
+  "schema": 1,
+  "source": "Yahoo Finance via yfinance",
+  "fetched_at": "2026-12-07T19:54:53+00:00",
+  "first_bar": "2019-01-02",
+  "last_bar": "2025-12-31",
+  "sha256": "a137767552c644729e4e49e89d953e2e4f77d801ca22306ba20dd7b0ef98a494"
+}

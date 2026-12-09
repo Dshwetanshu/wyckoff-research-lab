@@ -1,0 +1,14 @@
+{
+  "ticker": "GOOGL",
+  "start": "2020-01-01",
+  "end": "2025-06-29",
+  "window": 40,
+  "download_start": "2019-01-01",
+  "adjustment": "Yahoo auto_adjust=True",
+  "schema": 1,
+  "source": "Yahoo Finance via yfinance",
+  "fetched_at": "2026-12-09T22:07:02+00:00",
+  "first_bar": "2019-01-02",
+  "last_bar": "2025-06-27",
+  "sha256": "cfafcaead8229d8ccc37e92d41fa644d377228643a858f2ad4d7ca22c090bab7"
+}

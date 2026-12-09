@@ -1,0 +1,41 @@
+test_question,expected_id,type
+Do I need to adjust my Wyckoff charts after a stock split?,1593,in_dataset
+How did Wyckoff learn so much just by watching the market when he was young?,245,in_dataset
+Why shouldn't I fall in love with a stock I own?,845,in_dataset
+Why is preserving capital the number one rule for Wyckoff traders?,499,in_dataset
+"How do supply and demand, cause and effect, and effort vs result fit together in an analysis?",1118,in_dataset
+"If the lows keep rising inside a trading range, does that mean a breakout is coming soon?",1095,in_dataset
+Why can't a Wyckoff trader just stop learning once they know the method?,1528,in_dataset
+Where did the idea for the nine buying tests come from in Wyckoff's brokerage days?,180,in_dataset
+Can price alerts help me be more patient instead of staring at charts all day?,780,in_dataset
+"Price is close to support, so is it okay to take off my stop loss?",459,in_dataset
+What's the difference between Wyckoff and just buying momentum stocks?,1274,in_dataset
+Should I avoid entering a trade on a day with huge market-moving news?,1094,in_dataset
+What's the advantage of using percentage boxes on a P&F chart?,1522,in_dataset
+How did Wyckoff turn his years of experience into a method others could follow?,174,in_dataset
+Is it better to follow a short watchlist rather than tons of stocks?,774,in_dataset
+Why is shorting riskier than going long?,595,in_dataset
+Does Wyckoff work on intraday charts for day traders?,1278,in_dataset
+At what point in an accumulation range should I do my P&F count?,1025,in_dataset
+"Do all nine buying tests have to pass, or is passing some of them enough?",1519,in_dataset
+What does Wyckoff's attention to volume tell us about the way he watched the market?,171,in_dataset
+How can keeping a journal help with my trading psychology as a Wyckoff trader?,771,in_dataset
+"When I scale in with another tranche, where should my stop go?",326,in_dataset
+Why focus on the whole phase instead of one event like a spring?,1155,in_dataset
+"If price stays above the breakout level for a while, does that confirm the breakout?",1011,in_dataset
+Do dark pool trades make volume analysis less reliable?,1485,in_dataset
+What did Wyckoff's magazine write about?,137,in_dataset
+"In distribution Phase B, what's the crowd feeling?",737,in_dataset
+Why do tape readers in particular need stop losses?,271,in_dataset
+How did Wyckoff come up with his method?,1100,in_dataset
+Should I exit if a sign of strength doesn't get any follow-through?,988,in_dataset
+What's the big takeaway about using Wyckoff in today's markets?,1572,in_dataset
+I'm learning trading with AI tools. What can Wyckoff's life teach me?,224,in_dataset
+"I dropped my stop further down so it wouldn't trigger, but price kept sliding. What's the lesson?",824,in_dataset
+"When shorting, should I pick stocks showing more relative weakness than the index?",296,in_dataset
+How reliable are P&F price targets?,1303,in_dataset
+"Bad headline, stock opens way lower, but buyers push it back up to finish near the top of the day's range on heavy volume. Is that a buy signal?",1074,in_dataset
+Are the P&F counting phases the same thing as accumulation Phases A to E?,1422,in_dataset
+Who plays the role of the composite man or big operators nowadays?,74,in_dataset
+How does knowing which phase we're in help me psychologically?,674,in_dataset
+"After missing a big move, should I take bigger positions to make up for it?",472,in_dataset

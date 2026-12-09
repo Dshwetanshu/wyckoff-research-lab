@@ -1,0 +1,14 @@
+{
+  "ticker": "SNAP",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "window": 40,
+  "download_start": "2019-01-01",
+  "adjustment": "Yahoo auto_adjust=True",
+  "schema": 1,
+  "source": "Yahoo Finance via yfinance",
+  "fetched_at": "2026-12-09T22:06:44+00:00",
+  "first_bar": "2019-01-02",
+  "last_bar": "2025-12-31",
+  "sha256": "ac4db777b86c3e1164df58e6b16f468fddea7dbc9dcb1aae82a6126460deb763"
+}

@@ -1,0 +1,14 @@
+{
+  "ticker": "PYPL",
+  "start": "2020-01-01",
+  "end": "2025-12-31",
+  "window": 40,
+  "download_start": "2019-01-01",
+  "adjustment": "Yahoo auto_adjust=True",
+  "schema": 1,
+  "source": "Yahoo Finance via yfinance",
+  "fetched_at": "2026-12-07T19:54:47+00:00",
+  "first_bar": "2019-01-02",
+  "last_bar": "2025-12-31",
+  "sha256": "c816d9e76c84c9971cc3971c6aa845f30a1d12cb9f5f32526f1e82631793431e"
+}
