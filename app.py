@@ -9,7 +9,12 @@ from ui.backtest import render_backtest
 from ui.stock_analysis import render_stock_analysis
 from ui.method import METHOD, EXTENSION
 from ui.speech import speak, stop_speaking
-from ui.chat_visuals import pick_visual, render_visual, text_question
+try:
+    from ui.chat_visuals import pick_visual, render_visual, text_question
+except ImportError:   # after an update Streamlit Cloud can still hold the older module in memory: load the new file
+    import importlib
+    importlib.reload(importlib.import_module('ui.chat_visuals'))
+    from ui.chat_visuals import pick_visual, render_visual, text_question
 
 ROOT = Path(__file__).resolve().parent
 

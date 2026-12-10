@@ -200,3 +200,19 @@ def test_read_aloud_speaks_only_the_text(chat):
     scripts = [e.proto.srcdoc for e in at.get('iframe') if 'speechSynthesis' in e.proto.srcdoc]
     assert len(scripts) == 1 and 'A spring is a dip below support that quickly recovers.' in scripts[0]
     assert 'accumulation' not in scripts[0].lower() and 'chart' not in scripts[0].lower()
+
+
+def test_app_recovers_from_a_stale_chat_visuals_module(monkeypatch):
+    # Streamlit Cloud updates files in place: a running app can still hold the previous ui.chat_visuals,
+    # without text_question. The app must load the new file instead of failing with an ImportError.
+    import sys
+    import types
+    import ui.chat_visuals
+    stale = types.ModuleType('ui.chat_visuals')
+    stale.__file__ = ui.chat_visuals.__file__
+    stale.__spec__ = ui.chat_visuals.__spec__
+    stale.pick_visual, stale.render_visual = ui.chat_visuals.pick_visual, ui.chat_visuals.render_visual
+    monkeypatch.setitem(sys.modules, 'ui.chat_visuals', stale)
+    at = AppTest.from_file(str(APP), default_timeout=60).run()
+    assert not at.exception
+    assert hasattr(sys.modules['ui.chat_visuals'], 'text_question')
