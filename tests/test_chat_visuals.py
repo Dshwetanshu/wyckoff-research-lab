@@ -15,17 +15,28 @@ from ui.chat_visuals import (TICKERS, TIMELINE, accumulation_figure, cycle_figur
 APP = Path(__file__).resolve().parents[1] / 'app.py'
 
 
+# A chart only when the question explicitly asks for a visual; the topic words then pick which one.
 @pytest.mark.parametrize('question, mode, expected', [
     ("Show me Wyckoff's life timeline", 'dataset', {'kind': 'timeline'}),
-    ('What are the stages of the market cycle?', 'dataset', {'kind': 'cycle'}),
-    ('What is a spring?', 'dataset', {'kind': 'accumulation'}),
-    ('Show me a META chart', 'stock', {'kind': 'stock', 'ticker': 'META'}),
-    ('Show me a META chart', None, {'kind': 'stock', 'ticker': 'META'}),
+    ('Show me Wyckoff\u2019s life timeline', 'dataset', {'kind': 'timeline'}),   # typed with a curly apostrophe
+    ("Draw a timeline of Wyckoff's life", 'dataset', {'kind': 'timeline'}),
+    ('Draw the Wyckoff market cycle', 'dataset', {'kind': 'cycle'}),
+    ('Show me a diagram of a spring', 'dataset', {'kind': 'accumulation'}),
+    ('Illustrate the accumulation schematic', 'general', {'kind': 'accumulation'}),
+    ('Plot META', 'stock', {'kind': 'stock', 'ticker': 'META'}),
+    ('Plot META', 'fallback', {'kind': 'stock', 'ticker': 'META'}),   # offline prices: still drawn
     ('Show me a GOOGL chart', 'stock', {'kind': 'stock', 'ticker': 'GOOGL'}),
+    ('Visualise the price cycle', None, {'kind': 'cycle'}),
+    # simple questions and stock requests: text only
+    ('When was Wyckoff born?', 'dataset', None),
+    ('What is a spring?', 'dataset', None),
+    ('What is markup?', 'dataset', None),
+    ("Tell me about Wyckoff's career", 'dataset', None),
+    ('Backtest Wyckoff on MSFT', 'stock', None),
     ('Was Wyckoff married?', 'dataset', None),
-    ("What's a good recipe for banana bread?", 'off_topic', None),
-    ("What's a good recipe for banana bread?", None, None),
-    ('Show me my life timeline of pizza', 'off_topic', None),   # chart words, but the question is off-topic
+    ('What are the stages of the market cycle?', 'dataset', None),
+    ('Show me how to bake bread', 'off_topic', None),          # a visual request, but off-topic
+    ('Draw a chart of the weather', 'dataset', None),          # a visual request with no chart topic
 ])
 def test_pick_visual(question, mode, expected):
     spec = pick_visual(question, mode)
@@ -114,14 +125,23 @@ def chat(monkeypatch):
     return at, calls
 
 
-def test_chart_is_stored_with_the_answer_and_redrawn_on_rerun(chat):
+def test_simple_question_gets_no_chart(chat):
     at, calls = chat
     at.chat_input[0].set_value('What is a spring?').run()
     assert not at.exception and calls == ['What is a spring?']
+    assert at.session_state.chat_messages[-1]['visual'] is None
+    assert len(at.get('plotly_chart')) == 0
+
+
+def test_chart_is_stored_with_the_answer_and_redrawn_on_rerun(chat):
+    at, calls = chat
+    q = 'Show me a diagram of a spring'
+    at.chat_input[0].set_value(q).run()
+    assert not at.exception and calls == [q]
     assert at.session_state.chat_messages[-1]['visual'] == {'kind': 'accumulation'}
     assert len(at.get('plotly_chart')) == 1
     at.run()   # a rerun redraws from the stored spec without asking again
-    assert calls == ['What is a spring?'] and len(at.get('plotly_chart')) == 1
+    assert calls == [q] and len(at.get('plotly_chart')) == 1
     at.sidebar.radio[0].set_value('Backtest Lab').run()
     at.sidebar.radio[0].set_value('Ask Wyckoff').run()
     assert not at.exception and len(at.get('plotly_chart')) == 1
@@ -130,7 +150,8 @@ def test_chart_is_stored_with_the_answer_and_redrawn_on_rerun(chat):
 def test_read_aloud_speaks_only_the_text(chat):
     at, calls = chat
     at.toggle(key='read_aloud_toggle').set_value(True).run()
-    at.chat_input[0].set_value('What is a spring?').run()
+    at.chat_input[0].set_value('Show me a diagram of a spring').run()
+    assert len(at.get('plotly_chart')) == 1
     scripts = [e.proto.srcdoc for e in at.get('iframe') if 'speechSynthesis' in e.proto.srcdoc]
     assert len(scripts) == 1 and 'A spring is a dip below support that quickly recovers.' in scripts[0]
     assert 'accumulation' not in scripts[0].lower() and 'chart' not in scripts[0].lower()

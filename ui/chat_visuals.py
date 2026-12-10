@@ -53,8 +53,14 @@ TIMELINE = [
     (1934, 'Dies in California'),                                   # 1649
 ]
 
-TIMELINE_WORDS = ('timeline', 'life story', 'his life', 'biography', 'career', 'history of wyckoff',
-                  'when was wyckoff born', 'key dates', 'milestones')
+# A chart is drawn only when the question explicitly asks for a visual; simple questions get text only.
+VISUAL_REQUEST = re.compile(
+    r"\b(charts?|plot(s|ted|ting)?|graphs?|draw(ing)?|diagrams?|visuali[sz](e|ation)|illustrat(e|ion)|"
+    r"pictures?|display|timeline|schematic)\b|\bshow me\b", re.IGNORECASE)
+
+# Which chart, from the topic words (checked in this order after a ticker).
+TIMELINE_WORDS = ('timeline', "wyckoff's life", 'wyckoffs life', 'life of wyckoff', 'life story', 'his life',
+                  'biography', 'career', 'history of wyckoff', 'when was wyckoff born', 'key dates', 'milestones')
 CYCLE_WORDS = ('price cycle', 'market cycle', 'four stages', '4 stages', 'markup', 'markdown',
                'accumulation and distribution', 'stages of the market')
 PHASE_WORDS = ('phases', 'phase a', 'phase b', 'phase c', 'phase d', 'phase e', 'schematic',
@@ -62,10 +68,13 @@ PHASE_WORDS = ('phases', 'phase a', 'phase b', 'phase c', 'phase d', 'phase e', 
 
 
 def pick_visual(question, mode=None):
-    """Return a small chart spec for this question, or None when text alone is enough."""
-    q = question.lower()
+    """Return a small chart spec when the question explicitly asks for a visual (chart, plot, draw, show me, ...),
+    or None: simple questions, and stock requests such as "Backtest Wyckoff on MSFT", get text only."""
+    if not VISUAL_REQUEST.search(question):
+        return None
+    q = question.lower().replace('\u2019', "'")
     tickers = re.findall(r'\b(' + '|'.join(TICKERS) + r')\b', question.upper())
-    if tickers and (mode == 'stock' or any(w in q for w in ('chart', 'price', 'trend', 'show', 'plot'))):
+    if tickers:   # offline prices, so this chart works even when the answer service falls back
         return {'kind': 'stock', 'ticker': tickers[0]}
     if mode in ('off_topic', 'fallback'):
         return None
