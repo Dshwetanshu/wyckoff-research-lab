@@ -71,6 +71,13 @@ def _trade(entry: dict, row, exit_price: float, exit_reason: str) -> dict:
 # ---------------------------------------------------------------------------
 # PROFESSOR'S BASELINE MODEL (from RichardWyckoff_Assignment.ipynb)
 # ---------------------------------------------------------------------------
+def baseline_range(df: pd.DataFrame, window: int = 40):
+    """The baseline's trading range: highest and lowest Close of the previous `window` days.
+    Shared with the Ask Wyckoff stock chart, so both show the same levels."""
+    return (df["Close"].rolling(window).max().shift(1),
+            df["Close"].rolling(window).min().shift(1))
+
+
 def baseline_backtest(df: pd.DataFrame, window: int = 40, use_trend_filter: bool = False):
     """
     Entry rules are the same as the professor's notebook:
@@ -96,8 +103,7 @@ def baseline_backtest(df: pd.DataFrame, window: int = 40, use_trend_filter: bool
         raise ValueError(f"Need more than {window + 2} trading days of data.")
 
     d = df.copy()
-    prev_high = d["Close"].rolling(window).max().shift(1)
-    prev_low = d["Close"].rolling(window).min().shift(1)
+    prev_high, prev_low = baseline_range(d, window)
     above_avg_volume = d["Volume"] > d["Volume"].rolling(window).mean()
     trend = _trend_ok(d, use_trend_filter)
 

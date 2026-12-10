@@ -9,6 +9,7 @@ from ui.backtest import render_backtest
 from ui.stock_analysis import render_stock_analysis
 from ui.method import METHOD, EXTENSION
 from ui.speech import speak, stop_speaking
+from ui.chat_visuals import pick_visual, render_visual
 
 ROOT = Path(__file__).resolve().parent
 
@@ -104,6 +105,8 @@ def chat_page():
                          'off_topic':'Outside scope', 'stock':'Stock analysis', 'fallback':'Service fallback'}
                 st.caption(label.get(message['mode'], message['mode']))
             st.markdown(message['content'])
+            if message['role'] == 'assistant':
+                render_visual(message.get('visual'), key=message.get('id', 0))   # chart spec only; redrawn on every rerun
             if message.get('voice'):
                 st.caption('🎤 Transcribed from your recording')
             if message.get('sources'):
@@ -157,7 +160,8 @@ def chat_page():
                     from rag.chatbot import ask
                     result = ask(question, section=None if section == 'All topics' else section, history=history, log=False)
                 message = {'role':'assistant', 'content':result['answer'], 'mode':result['mode'],
-                           'sources':result['sources'], 'id':len(st.session_state.chat_messages)}
+                           'sources':result['sources'], 'id':len(st.session_state.chat_messages),
+                           'visual':pick_visual(question, result['mode'])}
                 if result['mode'] == 'stock':
                     matches = re.findall(r'\b(?:GOOGL|GOOG|META|AAPL|MSFT|TSLA|AMZN|NVDA)\b', question.upper())
                     if matches:

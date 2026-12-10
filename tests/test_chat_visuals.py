@@ -1,0 +1,136 @@
+"""Charts under Ask Wyckoff answers (ui/chat_visuals.py). Offline: ask() is replaced by a fake, no Groq calls."""
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from rag import config
+from stocks.data import get_stock_data
+from stocks.wyckoff import run_backtest
+from ui.chat_visuals import (TICKERS, TIMELINE, accumulation_figure, cycle_figure, pick_visual, stock_figure,
+                             timeline_figure)
+
+APP = Path(__file__).resolve().parents[1] / 'app.py'
+
+
+@pytest.mark.parametrize('question, mode, expected', [
+    ("Show me Wyckoff's life timeline", 'dataset', {'kind': 'timeline'}),
+    ('What are the stages of the market cycle?', 'dataset', {'kind': 'cycle'}),
+    ('What is a spring?', 'dataset', {'kind': 'accumulation'}),
+    ('Show me a META chart', 'stock', {'kind': 'stock', 'ticker': 'META'}),
+    ('Show me a META chart', None, {'kind': 'stock', 'ticker': 'META'}),
+    ('Show me a GOOGL chart', 'stock', {'kind': 'stock', 'ticker': 'GOOGL'}),
+    ('Was Wyckoff married?', 'dataset', None),
+    ("What's a good recipe for banana bread?", 'off_topic', None),
+    ("What's a good recipe for banana bread?", None, None),
+    ('Show me my life timeline of pizza', 'off_topic', None),   # chart words, but the question is off-topic
+])
+def test_pick_visual(question, mode, expected):
+    spec = pick_visual(question, mode)
+    assert spec == expected
+    json.dumps(spec)   # stored in session state: must stay a small JSON-friendly dict
+
+
+def test_bundled_stocks_and_googl_are_supported():
+    assert TICKERS == ('META', 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL')
+
+
+@pytest.mark.parametrize('make', [timeline_figure, cycle_figure, accumulation_figure])
+def test_concept_charts_draw(make):
+    fig = make()
+    assert fig.data
+    fig.to_json()
+
+
+@pytest.mark.parametrize('ticker', TICKERS)
+def test_stock_chart_is_a_wyckoff_chart(ticker):
+    fig = stock_figure(ticker)
+    names = [trace.name for trace in fig.data]
+    assert names[:2] == [ticker, 'Volume'] and fig.data[0].type == 'candlestick' and fig.data[1].type == 'bar'
+    assert {'Buy', '40-day range high', '40-day range low'} <= set(names)
+    dates = pd.to_datetime(fig.data[0].x)
+    assert (dates.min(), dates.max()) == (pd.Timestamp('2025-01-02'), pd.Timestamp('2025-12-31'))
+    fig.to_json()
+
+
+def test_stock_chart_entries_match_the_stock_page_fixed_baseline():
+    # Stock Analysis runs the Team fixed baseline on 2020-2025 with window 40 and no trend filter.
+    _, trades, _ = run_backtest(get_stock_data('META', '2020-01-01', '2025-12-31'), 'baseline')
+    expected = trades.loc[trades['Entry Date'].dt.year == 2025, 'Entry Date'].tolist()
+    buys = next(t for t in stock_figure('META').data if t.name == 'Buy')
+    assert len(expected) == 10 and pd.to_datetime(buys.x).tolist() == expected
+
+
+def test_every_timeline_year_is_in_the_data():
+    qa = pd.read_csv(config.QA_CSV_PATH).set_index('id')
+    cited = {1873: 1648, 1888: 1702, 1900: 1732, 1907: 42, 1910: 43, 1911: 42, 1922: 1776, 1927: 1807,
+             1929: 1813, 1931: 1920, 1934: 1649}
+    assert [year for year, _ in TIMELINE] == list(cited)
+    for year, pair in cited.items():
+        assert str(year) in qa.loc[pair, 'answer'], (year, pair)
+    events = dict(TIMELINE)
+    assert events[1927] == 'Sells The Magazine of Wall Street to Cecilia Shere'
+    assert events[1929] == 'Divorce from Cecilia Shere'
+
+
+def render_spec(spec):
+    from ui.chat_visuals import render_visual
+    render_visual(spec, key=1)
+
+
+@pytest.mark.parametrize('spec, charts, note', [
+    ({'kind': 'cycle'}, 1, False),
+    ({'kind': 'stock', 'ticker': 'META'}, 1, False),
+    (None, 0, False),
+    ({'kind': 'no such chart'}, 0, True),
+    ({'kind': 'stock', 'ticker': 'TSLA'}, 0, True),   # no offline prices
+])
+def test_render_visual_never_breaks_the_chat(spec, charts, note):
+    at = AppTest.from_function(render_spec, kwargs={'spec': spec}, default_timeout=60).run()
+    assert not at.exception
+    assert len(at.get('plotly_chart')) == charts
+    notes = [c.value for c in at.caption]
+    if note:
+        assert notes == ['Chart unavailable for this answer.']   # only the note: no title for a missing chart
+    else:
+        assert 'Chart unavailable for this answer.' not in notes
+
+
+@pytest.fixture
+def chat(monkeypatch):
+    import rag.chatbot
+    calls = []
+
+    def ask(q, section=None, history=None, log=False):
+        calls.append(q)
+        return {'answer': 'A spring is a dip below support that quickly recovers.', 'mode': 'dataset', 'sources': []}
+
+    monkeypatch.setattr(rag.chatbot, 'warm_up', lambda: 0.0)
+    monkeypatch.setattr(rag.chatbot, 'ask', ask)
+    at = AppTest.from_file(str(APP), default_timeout=60).run()
+    at.sidebar.radio[0].set_value('Ask Wyckoff').run()
+    return at, calls
+
+
+def test_chart_is_stored_with_the_answer_and_redrawn_on_rerun(chat):
+    at, calls = chat
+    at.chat_input[0].set_value('What is a spring?').run()
+    assert not at.exception and calls == ['What is a spring?']
+    assert at.session_state.chat_messages[-1]['visual'] == {'kind': 'accumulation'}
+    assert len(at.get('plotly_chart')) == 1
+    at.run()   # a rerun redraws from the stored spec without asking again
+    assert calls == ['What is a spring?'] and len(at.get('plotly_chart')) == 1
+    at.sidebar.radio[0].set_value('Backtest Lab').run()
+    at.sidebar.radio[0].set_value('Ask Wyckoff').run()
+    assert not at.exception and len(at.get('plotly_chart')) == 1
+
+
+def test_read_aloud_speaks_only_the_text(chat):
+    at, calls = chat
+    at.toggle(key='read_aloud_toggle').set_value(True).run()
+    at.chat_input[0].set_value('What is a spring?').run()
+    scripts = [e.proto.srcdoc for e in at.get('iframe') if 'speechSynthesis' in e.proto.srcdoc]
+    assert len(scripts) == 1 and 'A spring is a dip below support that quickly recovers.' in scripts[0]
+    assert 'accumulation' not in scripts[0].lower() and 'chart' not in scripts[0].lower()
