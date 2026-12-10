@@ -58,6 +58,40 @@ VISUAL_REQUEST = re.compile(
     r"\b(charts?|plot(s|ted|ting)?|graphs?|draw(ing)?|diagrams?|visuali[sz](e|ation)|illustrat(e|ion)|"
     r"pictures?|display|timeline|schematic)\b|\bshow me\b", re.IGNORECASE)
 
+# For the text answer, ask() gets the question without the visual request ("Draw the Wyckoff market cycle" ->
+# "Explain the Wyckoff market cycle"), which matches the Q&A data better. Chart words that name the topic
+# (timeline, schematic) stay; the chat history and the chart choice keep the original question.
+_POLITE = r'(?:(?:please|can you|could you|would you|will you|kindly)\s+)*'
+_VERB = r'(?:show me|draw|plot|graph|chart|visuali[sz]e|illustrate|display|picture)'
+_NOUN = r'(?:charts?|diagrams?|graphs?|plots?|pictures?|visuals?|visuali[sz]ations?|illustrations?)'
+_LEAD = re.compile(rf'^\s*{_POLITE}{_VERB}\b\s*(?:me\s+)?(?:(?:a|an|the)\s+{_NOUN}\s+(?:of|for|showing)\s+'
+                   rf'|{_NOUN}\s+(?:of|for|showing)\s+)?', re.IGNORECASE)
+# "Give me / I'd like a chart of X" is also a visual request when a chart noun follows.
+_ASK_FOR = re.compile(rf"^\s*{_POLITE}(?:give me|i'd like|i would like|i want|i need|can i see|can i get|let me see)\s+"
+                      rf'(?:(?:a|an|the)\s+)?{_NOUN}\s+(?:of|for|showing)\s+', re.IGNORECASE)
+_NOUN_PHRASE = re.compile(rf'\s*\b(?:(?:on|in|as|with|using)\s+)?(?:(?:a|an|the)\s+)?{_NOUN}(?:\s+(?:of|for|showing))?\b',
+                          re.IGNORECASE)
+_FILLER = {'a', 'an', 'the', 'me', 'it', 'this', 'that', 'of', 'for', 'please', 'explain', 'some', 'one'}
+
+
+def text_question(question):
+    """The question to answer in text: the visual request removed, or the original question when nothing would
+    be left that makes sense ("Show me a chart" stays as it is). Questions without a visual request are unchanged."""
+    if not VISUAL_REQUEST.search(question):
+        return question
+    cleaned, leading = _LEAD.subn('', question.replace('\u2019', "'"), count=1)
+    if not leading:
+        cleaned, leading = _ASK_FOR.subn('', cleaned, count=1)
+    cleaned = _NOUN_PHRASE.sub('', cleaned)
+    cleaned = re.sub(r'\b(?:a|an)\s+(?=[A-Z]{1,5}\b)', '', cleaned)   # "a GOOGL chart" -> "GOOGL"
+    cleaned = re.sub(r'\s+([?.!,])', r'\1', ' '.join(cleaned.split()))
+    cleaned = re.sub(r'(?:\s+\b(?:a|an|the|of|for)\b)+([?.!]?)$', r'\1', cleaned, flags=re.IGNORECASE).strip()
+    if leading:
+        cleaned = f'Explain {cleaned}'
+    content = [w for w in re.findall(r"[\w']+", cleaned.lower()) if w not in _FILLER]
+    return cleaned if content else question
+
+
 # Which chart, from the topic words (checked in this order after a ticker).
 TIMELINE_WORDS = ('timeline', "wyckoff's life", 'wyckoffs life', 'life of wyckoff', 'life story', 'his life',
                   'biography', 'career', 'history of wyckoff', 'when was wyckoff born', 'key dates', 'milestones')

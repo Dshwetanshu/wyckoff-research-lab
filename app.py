@@ -9,7 +9,7 @@ from ui.backtest import render_backtest
 from ui.stock_analysis import render_stock_analysis
 from ui.method import METHOD, EXTENSION
 from ui.speech import speak, stop_speaking
-from ui.chat_visuals import pick_visual, render_visual
+from ui.chat_visuals import pick_visual, render_visual, text_question
 
 ROOT = Path(__file__).resolve().parent
 
@@ -158,7 +158,10 @@ def chat_page():
                 with st.spinner('Retrieving evidence and preparing an answer…'):
                     load_chat()
                     from rag.chatbot import ask
-                    result = ask(question, section=None if section == 'All topics' else section, history=history, log=False)
+                    # The text answer gets the question without its visual request ("Draw the market cycle" ->
+                    # "Explain the market cycle"); the chat history and the chart choice keep the original.
+                    result = ask(text_question(question), section=None if section == 'All topics' else section,
+                                 history=history, log=False)
                 message = {'role':'assistant', 'content':result['answer'], 'mode':result['mode'],
                            'sources':result['sources'], 'id':len(st.session_state.chat_messages),
                            'visual':pick_visual(question, result['mode'])}

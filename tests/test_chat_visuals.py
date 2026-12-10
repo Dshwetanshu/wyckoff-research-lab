@@ -10,7 +10,7 @@ from rag import config
 from stocks.data import get_stock_data
 from stocks.wyckoff import run_backtest
 from ui.chat_visuals import (TICKERS, TIMELINE, accumulation_figure, cycle_figure, pick_visual, stock_figure,
-                             timeline_figure)
+                             text_question, timeline_figure)
 
 APP = Path(__file__).resolve().parents[1] / 'app.py'
 
@@ -42,6 +42,30 @@ def test_pick_visual(question, mode, expected):
     spec = pick_visual(question, mode)
     assert spec == expected
     json.dumps(spec)   # stored in session state: must stay a small JSON-friendly dict
+
+
+@pytest.mark.parametrize('question, expected', [
+    ('Draw the Wyckoff market cycle', 'Explain the Wyckoff market cycle'),
+    ('Show me a diagram of a spring', 'Explain a spring'),
+    ("Show me Wyckoff's life timeline", "Explain Wyckoff's life timeline"),   # timeline names the topic: kept
+    ('Illustrate the accumulation schematic', 'Explain the accumulation schematic'),
+    ('Can you show me a chart of the market cycle?', 'Explain the market cycle?'),
+    ('Please draw me a diagram of the selling climax', 'Explain the selling climax'),
+    ("I'd like a chart of the market cycle", 'Explain the market cycle'),
+    ('What does a spring look like on a chart?', 'What does a spring look like?'),
+    ('Plot META', 'Explain META'),
+    ('Show me a GOOGL chart', 'Explain GOOGL'),
+    # too short once the request is removed: the original question is used
+    ('Show me a chart', 'Show me a chart'),
+    ('Draw it', 'Draw it'),
+    ('Plot', 'Plot'),
+    # no visual request: unchanged
+    ('What is a spring?', 'What is a spring?'),
+    ('Backtest Wyckoff on MSFT', 'Backtest Wyckoff on MSFT'),
+    ('Who was Cecilia Shere?', 'Who was Cecilia Shere?'),
+])
+def test_text_question_drops_the_visual_request(question, expected):
+    assert text_question(question) == expected
 
 
 def test_bundled_stocks_and_googl_are_supported():
@@ -109,13 +133,21 @@ def test_render_visual_never_breaks_the_chat(spec, charts, note):
         assert 'Chart unavailable for this answer.' not in notes
 
 
+class AskCalls(list):
+    """The questions ask() received, in order; .histories holds the history passed with each one."""
+    def __init__(self):
+        super().__init__()
+        self.histories = []
+
+
 @pytest.fixture
 def chat(monkeypatch):
     import rag.chatbot
-    calls = []
+    calls = AskCalls()
 
     def ask(q, section=None, history=None, log=False):
         calls.append(q)
+        calls.histories.append(history)
         return {'answer': 'A spring is a dip below support that quickly recovers.', 'mode': 'dataset', 'sources': []}
 
     monkeypatch.setattr(rag.chatbot, 'warm_up', lambda: 0.0)
@@ -137,14 +169,27 @@ def test_chart_is_stored_with_the_answer_and_redrawn_on_rerun(chat):
     at, calls = chat
     q = 'Show me a diagram of a spring'
     at.chat_input[0].set_value(q).run()
-    assert not at.exception and calls == [q]
+    assert not at.exception and calls == ['Explain a spring']
     assert at.session_state.chat_messages[-1]['visual'] == {'kind': 'accumulation'}
     assert len(at.get('plotly_chart')) == 1
     at.run()   # a rerun redraws from the stored spec without asking again
-    assert calls == [q] and len(at.get('plotly_chart')) == 1
+    assert calls == ['Explain a spring'] and len(at.get('plotly_chart')) == 1
     at.sidebar.radio[0].set_value('Backtest Lab').run()
     at.sidebar.radio[0].set_value('Ask Wyckoff').run()
     assert not at.exception and len(at.get('plotly_chart')) == 1
+
+
+def test_text_answer_gets_the_cleaned_question_but_history_keeps_the_original(chat):
+    at, calls = chat
+    at.chat_input[0].set_value('Draw the Wyckoff market cycle').run()
+    assert not at.exception and calls == ['Explain the Wyckoff market cycle']
+    user, answer = at.session_state.chat_messages
+    assert user['content'] == 'Draw the Wyckoff market cycle'   # shown in the chat as typed
+    assert answer['visual'] == {'kind': 'cycle'}                # chart chosen from the original question
+    assert at.chat_message[0].markdown[0].value == 'Draw the Wyckoff market cycle'
+    at.chat_input[0].set_value('What is a spring?').run()
+    assert calls[-1] == 'What is a spring?'
+    assert calls.histories[-1][0] == {'role': 'user', 'content': 'Draw the Wyckoff market cycle'}
 
 
 def test_read_aloud_speaks_only_the_text(chat):
