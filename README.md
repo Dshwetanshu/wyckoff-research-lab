@@ -150,9 +150,12 @@ The public chat API is `ask(question, section=None, history=None, log=True)`, re
 there is no sufficiently relevant excerpt. History excludes the current question.
 
 To update knowledge, regenerate `data/wyckoff_qa.csv` with stable IDs and the columns `id,question,answer,label`,
-rebuild the index with `python -m rag.build_index`, then restart the app. The current CSV (1,648 pairs) comes from
-the team's updated workbook `data/source/Wyckoff_Structured_Data_updated.xlsx` via `python -m rag.load_data`
-(same cleaning rules as notebook Step 1; repeated questions keep the first label and the longer answer).
+rebuild the index with `python -m rag.build_index`, then restart the app. The current CSV (1,693 pairs) comes from
+the team's updated workbook `data/source/Wyckoff_Structured_Data_updated.xlsx` (1,648 pairs) followed by any extra
+CSV files in `data/source/` with the columns `question,answer,label` (now `wikipedia_pairs.csv`, 45 pairs), via
+`python -m rag.load_data` (same cleaning rules as notebook Step 1, applied to all rows together; repeated questions
+keep the first label and the longer answer). Three workbook answers about Wyckoff's success and motives are
+replaced in that step (`ANSWER_OVERRIDES` in `rag/load_data.py`) so they agree with the Wikipedia pairs.
 `data/Wyckoff_Structured_Data.xlsx` is the original workbook and is no longer the source. The index builder reads the CSV,
 not the original workbook. Keep evaluation IDs and bibliographic metadata consistent with the updated data.
 The application does not alter the source Q&A or retrain models during page refreshes.

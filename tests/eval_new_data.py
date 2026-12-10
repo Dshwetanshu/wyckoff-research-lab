@@ -40,7 +40,12 @@ REWORDED = {
 }
 
 
+WORKBOOK_PAIRS = 1648   # ids 0-1647 come from the workbook; extra CSVs in data/source/ are numbered after them
+
+
 def sampled_pairs(qa):
+    """Sample from the workbook pairs only, so added CSV rows don't change which pairs seed 42 picks."""
+    qa = qa[qa.id < WORKBOOK_PAIRS]
     return pd.concat([qa[qa.label == label].sample(3, random_state=SEED) for label in sorted(qa.label.unique())])
 
 

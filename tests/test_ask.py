@@ -56,7 +56,8 @@ def follow_up_tests():
 
     a_q = "How do I know if smart money is buying a stock?"
     b_q = "How should I place a stop after one?"
-    c_q = "When did Wyckoff get married?"
+    # Not in the data (the Wikipedia pairs now answer "When did Wyckoff get married?", so it can no longer serve here)
+    c_q = "What color were Richard Wyckoff's eyes?"
     a = run_graph(a_q, history=history, log=False)
     b = run_graph(b_q, history=history, log=False)
     c = run_graph(c_q, log=False)

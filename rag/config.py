@@ -15,6 +15,7 @@ EXCEL_PATH = DATA_DIR / "Wyckoff_Structured_Data.xlsx"   # our Q&A dataset (read
 QA_CSV_PATH = DATA_DIR / "wyckoff_qa.csv"                 # cleaned table from Step 1: id, question, answer, label
 
 # Data update (Dec 2026): the team's new Q&A workbook replaces the Excel above as the source of wyckoff_qa.csv.
+# Extra CSV files in SOURCE_DIR (question, answer, label), such as wikipedia_pairs.csv, are added after it.
 # Rebuild with: python -m rag.load_data, then python -m rag.build_index
 SOURCE_DIR = DATA_DIR / "source"                                        # unmodified copies of the team's files
 QA_SOURCE_PATH = SOURCE_DIR / "Wyckoff_Structured_Data_updated.xlsx"    # 6 sheets: Questions / Answers / Label
