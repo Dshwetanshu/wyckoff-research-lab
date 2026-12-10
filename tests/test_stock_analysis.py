@@ -5,20 +5,20 @@ from streamlit.testing.v1 import AppTest
 
 from trading.forecast import ASSETS, evaluate_2025
 from stocks.page import score_team_2025
-from ui.stock_analysis import team_forecast
 
 
 def test_held_out_close_cannot_change_its_own_forecast():
-    closes = pd.read_csv(ASSETS / 'meta_close.csv', index_col='Date', parse_dates=['Date'])['Close']
-    with np.load(ASSETS / 'meta_close_lstm.npz', allow_pickle=False) as weights:
-        original = evaluate_2025(closes, weights)
-        changed = closes.copy()
+    inputs = pd.read_csv(ASSETS / 'meta_lstm_inputs.csv', index_col='Date', parse_dates=['Date'])
+    with np.load(ASSETS / 'meta_lstm_ensemble.npz', allow_pickle=False) as weights:
+        original = evaluate_2025(inputs, weights)
+        changed = inputs.copy()
         date = original.index[100]
-        changed.loc[date] += 25
+        changed.loc[date] += [25, 1, 1, 2]
         altered = evaluate_2025(changed, weights)
     columns = ['LSTM forecast', 'Previous close']
     pd.testing.assert_frame_equal(original.loc[:date, columns], altered.loc[:date, columns])
-    assert altered['Previous close'].iloc[101] == pytest.approx(changed.loc[date])
+    assert altered['Previous close'].iloc[101] == pytest.approx(changed.loc[date, 'Close'])
+    assert altered['LSTM forecast'].iloc[101] != pytest.approx(original['LSTM forecast'].iloc[101])
 
 
 def test_stock_analysis_scores_frozen_checkpoint_on_same_sessions():
@@ -26,8 +26,9 @@ def test_stock_analysis_scores_frozen_checkpoint_on_same_sessions():
     app.sidebar.radio[0].set_value('Stock Analysis').run()
     assert not app.exception
     assert {item.label: item.value for item in app.metric} == {
-        'LSTM RMSE': '$16.4871', 'Previous-close RMSE': '$15.0778', 'Trading days': '250'
+        'LSTM RMSE': '$14.9567', 'Previous-close RMSE': '$15.0778', 'Trading days': '250'
     }
+    assert all(box.label != 'LSTM model' for box in app.selectbox)
     dates = app.dataframe[0].value.index
     assert dates.is_unique and (dates[0], dates[-1]) == (pd.Timestamp('2025-01-02'), pd.Timestamp('2025-12-31'))
 
@@ -41,12 +42,3 @@ def test_team_split_preserves_full_history_and_counts_2025_entries():
     assert result['2025 entries'].to_list() == [10, 3]
     assert entries['Team enhanced strategy']['Entry Date'].dt.strftime('%Y-%m-%d').to_list() == [
         '2025-03-07', '2025-06-27', '2025-10-03']
-
-
-def test_archived_team_forecast_and_benchmark_cover_same_dates():
-    daily, config = team_forecast()
-    assert len(daily) == config['test_days'] == 250
-    assert daily.iloc[0]['Previous close'] == pytest.approx(582.170776)
-    errors = daily[['LSTM forecast', 'Previous close']].sub(daily['Actual close'], axis=0)
-    assert errors.notna().all().all()
-    assert errors.pow(2).mean().pow(.5).to_list() == pytest.approx([15.0176, 15.0778], abs=.0001)

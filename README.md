@@ -87,17 +87,18 @@ for corporate actions, with timestamped local caching and explicit refresh. No s
 
 ### Reproducing the META forecast
 
-The forecast uses the Round 24 close-only checkpoint `2024-12-31-base.keras` from run
-`bca00942447d4ff885dee8715e608752`. Minimum training loss selected epoch 446. The five weight
-arrays and the training price scaler are stored in `data/forecast/meta_close_lstm.npz`. The price
-snapshot `data/forecast/meta_close.csv` contains the last 30 closes of 2024 from the Round 10 price
-series and the 250 actual 2025 closes from Round 24. For each target date the inference window ends
-on the preceding trading day. The actual close on the target date is used to score the forecast.
-The frozen LSTM scores $16.4871 RMSE against $15.0778 for the previous close.
+The META page replays the five Round 44 G05_NDX checkpoints from run `5727612b277f4c43`
+(seeds 42, 7, 17, 73 and 101, epoch 10). The per-stock model uses the previous 30 trading
+sessions of adjusted META close, 20-day relative volume, log volume and Nasdaq-100 daily
+percentage return. The training targets run from 2020-02-14 through 2024-12-31. The
+scalers were fitted on the training data. Each model predicts the change from the previous
+close in USD. The page adds the average of those five changes to the previous close.
 
-`trading/forecast.py` runs inference and evaluates both forecasts on matching dates.
-`ui/stock_analysis.py` displays the results. Future predictor changes can be made independently of
-the backtest and chat modules.
+`trading/forecast.py` runs NumPy inference from `data/forecast/meta_lstm_ensemble.npz`.
+`data/forecast/meta_lstm_inputs.csv` contains the 30 warmup sessions and the four features
+for the 250 evaluation sessions. Each input window ends on the previous session. RMSE for
+2025 is $14.9567 for the LSTM ensemble and $15.0778 for the previous-close benchmark.
+`ui/stock_analysis.py` displays the scores, chart and daily CSV export.
 
 ### Team stock module
 
@@ -110,12 +111,6 @@ META, AAPL, MSFT, NVDA and AMZN from 2020 through 2025.
 scores the 2025 segment. On META the fixed baseline returned +27.1%, the enhanced strategy returned
 −11.4%, and buy & hold returned +13.1%. The enhanced strategy opened three positions in 2025.
 Its 2025 return also includes the part of a November 2024 position held through March 4, 2025.
-
-**Stock Analysis → META price forecast** also offers the team's saved 120-close LSTM predictions.
-The 250-session RMSE is $15.0176. The training targets end in 2024, but the original training script
-fit its MinMax scaler on prices through 2025. The default 30-close model fixed both its weights and its
-scaler by the end of 2024. For each model the previous-close benchmark includes the first trading day
-of 2025 using the final 2024 close. The archive contains the team's optional retraining script.
 
 ## Modules
 

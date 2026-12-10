@@ -1,26 +1,10 @@
 """META forecasts and their 2025 out-of-sample errors."""
-import json
-
-import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from stocks.data import DATA, load_snapshot
 from stocks.page import render_team_check
 from trading.forecast import load_2025_forecast
 from ui.charts import BLUE, GREEN, style
-
-
-def team_forecast():
-    forecasts = pd.read_csv(DATA / 'lstm_META_2025.csv', parse_dates=['Date'], index_col='Date')
-    settings = json.loads((DATA / 'lstm_META_2025.json').read_text(encoding='utf-8'))
-    closes = load_snapshot('META').set_index('Date')['Close']
-    if not forecasts.index.equals(closes.loc['2025'].index):
-        raise ValueError('The saved META forecast and price snapshot cover different trading dates.')
-    previous = forecasts['Actual'].shift()
-    previous.iloc[0] = closes.loc[:'2024-12-31'].iloc[-1]
-    return forecasts.rename(columns={'Actual': 'Actual close', 'Predicted': 'LSTM forecast'}).assign(
-        **{'Previous close': previous}), settings
 
 
 def render_stock_analysis():
@@ -30,20 +14,12 @@ def render_stock_analysis():
         render_team_check()
         return
     st.subheader('META · 2025 close forecast')
-    model = st.selectbox('LSTM model', ['30 close', '120 close'])
-    if model == '30 close':
-        daily, cutoff, epoch, window = load_2025_forecast()
-        st.write(f'The LSTM uses the previous {window} trading sessions’ closes to predict the next close. '
-                 f'Training ended on {cutoff}. Training loss selected epoch {epoch}, '
-                 'and the weights and price scaler stayed fixed throughout 2025.')
-        export_name = 'META_frozen_checkpoint_2025.csv'
-    else:
-        daily, settings = team_forecast()
-        st.write(f'This LSTM uses the previous {settings["window"]} closes, '
-                 f'{settings["units"]} LSTM units and {settings["epochs"]} training epochs. '
-                 'The training targets cover 2020–2024. The price scaler used the full 2020–2025 range, '
-                 'including the evaluation year.')
-        export_name = 'META_team_forecasts_2025.csv'
+    daily, cutoff, epoch, window = load_2025_forecast()
+    st.write(f'Five LSTMs use the previous {window} sessions of META closing prices, '
+             'relative volume, log volume and Nasdaq-100 daily returns. The forecast adds their '
+             'average predicted price change to the previous close.')
+    st.caption(f'Training and scaling used data through {cutoff}. Each model trained for {epoch} epochs.')
+    export_name = 'META_LSTM_ensemble_2025.csv'
     errors = daily[['LSTM forecast', 'Previous close']].sub(daily['Actual close'], axis=0)
     rmse = errors.pow(2).mean().pow(0.5)
     a, b, c = st.columns(3)
