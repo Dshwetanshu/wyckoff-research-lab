@@ -20,16 +20,20 @@ ROOT = Path(__file__).resolve().parent
 
 
 def load_groq_key():
-    """The Groq key: on Streamlit Community Cloud it is an app secret (Settings > Secrets), locally it comes from
-    .env or the environment. rag/ reads it from the environment, so a secret is copied there. Never printed."""
-    if os.getenv('GROQ_API_KEY'):
-        return
-    try:
-        key = st.secrets.get('GROQ_API_KEY')
-    except Exception:   # no secrets.toml at all: normal when running locally with .env
-        key = None
-    if key:
-        os.environ['GROQ_API_KEY'] = key
+    """The Groq keys: on Streamlit Community Cloud they are app secrets (Settings > Secrets), locally they come from
+    .env or the environment. GROQ_API_KEYS (a list, for failover) and/or GROQ_API_KEY (one key) are accepted.
+    rag/ reads them from the environment, so secrets are copied there. Never printed."""
+    for name in ('GROQ_API_KEYS', 'GROQ_API_KEY'):
+        if os.getenv(name):
+            continue
+        try:
+            value = st.secrets.get(name)
+        except Exception:   # no secrets.toml at all: normal when running locally with .env
+            value = None
+        if isinstance(value, (list, tuple)):   # GROQ_API_KEYS = ["...", "..."]
+            value = ','.join(str(key).strip() for key in value if str(key).strip())
+        if value:
+            os.environ[name] = str(value)
 
 
 load_groq_key()

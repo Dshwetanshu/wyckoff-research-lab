@@ -41,6 +41,9 @@ the example stocks if their cache is absent.
 
 Open http://127.0.0.1:18780. With the environment already installed, `./run_app.ps1` also launches the app.
 Create `.env` from `.env.example` if it does not already exist and set `GROQ_API_KEY` for chat. Never commit it.
+For several keys, use `GROQ_API_KEYS=key1,key2` instead (or as well): when a key hits a rate limit or quota, the
+chat, its helper steps and voice transcription switch to the next key automatically and keep using the one that
+works. Keys are never printed or logged; the log only says, for example, "switched to key 2 of 3".
 The local model cache is loaded first; missing models download when the index is built. A migrated cache with
 text pointers can be restored with `scripts/repair_model_cache.py`. Do not copy virtual environments between systems.
 
@@ -48,8 +51,8 @@ text pointers can be restored with `scripts/repair_model_cache.py`. Do not copy 
 
 The repository is ready for share.streamlit.io: main file `app.py`, Python 3.12, dependencies from
 `requirements.txt` (on Linux, torch comes from the PyTorch CPU index as `2.15.0+cpu`, without CUDA libraries).
-Add the Groq key under the app's **Settings > Secrets** as `GROQ_API_KEY = "..."`; it is never stored in the
-repository. `data/` and `index/` are included. The embedding and re-ranking models (about 1.2 GB) download
+Add the Groq key under the app's **Settings > Secrets** as `GROQ_API_KEY = "..."`, or several keys as
+`GROQ_API_KEYS = ["...", "..."]`; they are never stored in the repository. `data/` and `index/` are included. The embedding and re-ranking models (about 1.2 GB) download
 automatically on the first question. Measured peak memory with the models on CPU is about 1.6 GB.
 Locally, `./run_app.sh` (macOS/Linux) or `run_app.ps1` / `start_windows.cmd` (Windows) serve the app on
 http://127.0.0.1:18780; a plain `streamlit run app.py` uses the default port 8501.

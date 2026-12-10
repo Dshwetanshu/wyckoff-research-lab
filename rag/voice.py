@@ -1,18 +1,17 @@
 """Voice helpers for the Ask Wyckoff page: speech -> text with Groq's Whisper, and answer -> plain text for reading aloud.
 
-transcribe() uses the same GROQ_API_KEY from .env (loaded into the environment, never printed).
+transcribe() uses the same Groq keys as the chat (rag/keys.py: never printed), with the same failover on rate limits.
 """
 import io
-import os
 import re
 import wave
 from functools import lru_cache
 
 import numpy as np
-from dotenv import load_dotenv
 from groq import Groq
 
 from rag import config
+from rag.keys import RateLimitedOnAllKeys, call_with_failover, load_keys, retries_per_key
 from rag.prompts import GENERAL_PREFIX
 
 MIN_SECONDS = 0.5        # shorter recordings count as empty
@@ -24,11 +23,9 @@ class VoiceError(Exception):
 
 
 @lru_cache(maxsize=None)
-def _groq_client():
-    load_dotenv(config.ENV_PATH)
-    if not os.getenv("GROQ_API_KEY"):
-        raise VoiceError("GROQ_API_KEY is missing: add it to .env or to the app's Streamlit secrets")
-    return Groq(timeout=30, max_retries=2)   # reads GROQ_API_KEY from the environment
+def _groq_client(key, retries):
+    """One Whisper client per key (kept in memory only)."""
+    return Groq(api_key=key, timeout=30, max_retries=retries)
 
 
 def check_recording(audio_bytes):
@@ -50,13 +47,21 @@ def check_recording(audio_bytes):
 def transcribe(audio_bytes, filename="recording.wav"):
     """Speech -> text with Groq's Whisper. The prompt lists Wyckoff terms so they are spelled correctly."""
     check_recording(audio_bytes)
-    try:
-        result = _groq_client().audio.transcriptions.create(
+    keys = load_keys()
+    if not keys:
+        raise VoiceError("No Groq key: add GROQ_API_KEY (or GROQ_API_KEYS) to .env or to the app's Streamlit secrets")
+    retries = min(2, retries_per_key(keys))
+
+    def attempt(key):
+        return _groq_client(key, retries).audio.transcriptions.create(
             file=(filename, audio_bytes), model=config.WHISPER_MODEL, prompt=config.WHISPER_PROMPT,
             language="en", temperature=0, response_format="json")
-    except VoiceError:
-        raise
-    except Exception as e:   # network error, rate limit, bad audio ...: short message, never the key
+
+    try:
+        result = call_with_failover("whisper", attempt)
+    except RateLimitedOnAllKeys:
+        raise VoiceError("The speech service is busy right now (rate limit). Please try again shortly or type your question.")
+    except Exception as e:   # network error, bad audio ...: short message, never the key
         raise VoiceError(f"Transcription failed ({type(e).__name__}). Please try again or type your question.")
     text = (result.text or "").strip()
     if not text:
