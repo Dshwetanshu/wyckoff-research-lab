@@ -14,10 +14,14 @@ def test_committed_csv_matches_a_fresh_build(tmp_path):
 
 def test_extra_csv_rows_follow_the_workbook_and_overrides_apply():
     qa = pd.read_csv(config.QA_CSV_PATH)
-    wiki = pd.read_csv(config.SOURCE_DIR / "wikipedia_pairs.csv")
-    assert len(qa) == 1693 and qa["id"].tolist() == list(range(1693))
-    tail = qa.tail(len(wiki)).reset_index(drop=True)
-    assert tail[["question", "answer", "label"]].equals(wiki[["question", "answer", "label"]])
+    assert len(qa) == 2669 and qa["id"].tolist() == list(range(2669))
+    start = 1648                                   # the workbook pairs come first, then each CSV in file-name order
+    for name, rows in [("wikipedia_pairs.csv", 45), ("wyckoff_team_additions_091502.csv", 976)]:
+        extra = pd.read_csv(config.SOURCE_DIR / name)
+        assert len(extra) == rows
+        part = qa.iloc[start:start + rows].reset_index(drop=True)
+        assert part[["question", "answer", "label"]].equals(extra[["question", "answer", "label"]]), name
+        start += rows
     for question, answer in ANSWER_OVERRIDES.items():
         assert qa.loc[qa["question"] == question, "answer"].tolist() == [answer]
 

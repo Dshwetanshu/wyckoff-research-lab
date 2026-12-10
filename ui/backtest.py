@@ -142,10 +142,6 @@ def render_backtest(header):
         render_team_backtest()
         return
     st.selectbox('Load a demo preset', list(CASES), key='case_choice', on_change=load_case)
-    st.caption('Start with META, the assigned stock. PTON, SNAP and BABA illustrate different price cycles. '
-               'The GOOGL course example reproduces the original 40-session calculation.')
-    if not extension:
-        st.caption('The professor’s original example is active. Open Method & Evidence to enable the portfolio comparison.')
     saved=st.session_state.get('saved_inputs',{})
     # Persist primary controls across page changes; switching research never changes the primary model.
     for key,default in [('ticker_input',saved.get('ticker',st.session_state.get('suggested_ticker','META'))),
